@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080d19">
+  <meta name="description" content="Pilot through gravity-bent sectors, collect energy checkpoints, and reach the extraction portal in Gravity Well Dodger.">
+  <title>Gravity Well Dodger</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main class="app-shell">
+    <header class="topbar">
+      <a class="brand" href="#game" aria-label="Gravity Well Dodger home">
+        <span class="brand-mark" aria-hidden="true">✦</span>
+        <span class="brand-copy">
+          <strong>GRAVITY WELL</strong>
+          <span>DODGER / DEEP SPACE ARCADE</span>
+        </span>
+      </a>
+      <div class="topbar-actions">
+        <button class="icon-button" id="help-button" type="button" aria-haspopup="dialog" aria-controls="help-modal">
+          <span aria-hidden="true">?</span><span class="button-label">How to play</span>
+        </button>
+        <button class="icon-button sound-button" id="sound-button" type="button" aria-pressed="false" aria-label="Mute sound">
+          <span id="sound-icon" aria-hidden="true">♫</span><span class="button-label" id="sound-label">Sound on</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="game-heading" aria-label="Game introduction">
+      <div>
+        <p class="eyebrow"><span class="live-dot"></span> FLIGHT SYSTEM ONLINE</p>
+        <h1>Gravity Well <span>Dodger</span></h1>
+        <p class="subtitle">Bend the trajectory. Collect the charge. Escape the sector.</p>
+      </div>
+      <div class="mission-chip"><span class="chip-icon">⌁</span><span>MISSION <strong>FIVE SECTORS</strong></span></div>
+    </section>
+
+    <section class="game-layout" id="game" aria-label="Gravity Well Dodger game">
+      <div class="play-column">
+        <div class="hud-strip" aria-label="Game status">
+          <div class="hud-item"><span class="hud-label">SECTOR</span><strong id="level-value">01 <small>/ 05</small></strong></div>
+          <div class="hud-item"><span class="hud-label">SCORE</span><strong id="score-value">00000</strong></div>
+          <div class="hud-item"><span class="hud-label">FLIGHT TIME</span><strong id="time-value">00:00</strong></div>
+          <div class="hud-item hull-item"><span class="hud-label">HULL</span><strong id="hull-value" aria-label="3 of 3 hull points">◆ ◆ ◆</strong></div>
+        </div>
+
+        <div class="canvas-frame" id="canvas-frame">
+          <canvas id="game-canvas" width="960" height="600" aria-label="Spaceflight game. Use the keyboard or touch controls to pilot your spacecraft." role="img"></canvas>
+          <div class="canvas-vignette" aria-hidden="true"></div>
+          <div class="sector-banner" id="sector-banner" aria-live="polite">
+            <span class="banner-kicker">SECTOR 01</span>
+            <strong>First Contact</strong>
+          </div>
+          <div class="toast" id="toast" aria-live="polite"></div>
+          <div class="center-overlay" id="start-overlay">
+            <div class="overlay-card start-card">
+              <div class="orbit-emblem" aria-hidden="true"><span></span><i></i><b>✦</b></div>
+              <p class="eyebrow">PILOT BRIEFING / 001</p>
+              <h2>Find your<br><span>way through.</span></h2>
+              <p class="overlay-copy">Gravity is not your enemy. The cores, hazards, and walls are.</p>
+              <button class="primary-button" id="start-button" type="button">Launch mission <span aria-hidden="true">↗</span></button>
+              <p class="microcopy">WASD / ARROWS TO FLY <span>·</span> SPACE TO BOOST</p>
+            </div>
+          </div>
+          <div class="center-overlay hidden" id="pause-overlay">
+            <div class="overlay-card compact-card">
+              <p class="eyebrow">FLIGHT PAUSED</p>
+              <h2>Systems <span>on hold.</span></h2>
+              <button class="primary-button" id="resume-button" type="button">Resume flight <span aria-hidden="true">▶</span></button>
+              <p class="microcopy">PRESS ESC OR P TO RESUME</p>
+            </div>
+          </div>
+          <div class="center-overlay hidden" id="end-overlay">
+            <div class="overlay-card compact-card">
+              <p class="eyebrow" id="end-kicker">MISSION COMPLETE</p>
+              <h2 id="end-title">Sector <span>cleared.</span></h2>
+              <p class="overlay-copy" id="end-copy">All sectors cleared. Excellent flying.</p>
+              <div class="end-score"><span>FINAL SCORE</span><strong id="final-score">00000</strong></div>
+              <button class="primary-button" id="restart-button" type="button">Fly again <span aria-hidden="true">↻</span></button>
+            </div>
+          </div>
+        </div>
+
+        <div class="control-dock">
+          <div class="boost-control">
+            <button class="boost-button" id="boost-button" type="button" aria-label="Activate boost">
+              <span class="boost-symbol" aria-hidden="true">ϟ</span>
+              <span><strong>BOOST</strong><small id="boost-label">READY · SPACE</small></span>
+            </button>
+            <div class="boost-meter" aria-label="Boost cooldown"><span id="boost-meter-fill"></span></div>
+          </div>
+          <div class="touch-controls" aria-label="Touch flight controls">
+            <button class="touch-key turn-left" data-key="ArrowLeft" aria-label="Turn left" type="button">↶</button>
+            <button class="touch-key thrust-key" data-key="ArrowUp" aria-label="Thrust forward" type="button">↑</button>
+            <button class="touch-key turn-right" data-key="ArrowRight" aria-label="Turn right" type="button">↷</button>
+            <button class="touch-key reverse-key" data-key="ArrowDown" aria-label="Reverse thrust" type="button">↓</button>
+          </div>
+          <div class="dock-hint"><span class="keycap">ESC</span> pause <span class="hint-divider">/</span> <span class="keycap">M</span> mute</div>
+        </div>
+      </div>
+
+      <aside class="intel-panel" aria-label="Mission information">
+        <div class="panel-section objective-section">
+          <div class="section-heading"><span class="section-icon">⌖</span><span>ACTIVE OBJECTIVE</span></div>
+          <h2 id="objective-title">Collect all charge</h2>
+          <p id="objective-copy">Activate every energy checkpoint to unlock the extraction portal.</p>
+          <div class="checkpoint-progress"><div class="progress-meta"><span>ENERGY CELLS</span><strong id="checkpoint-count">0 / 2</strong></div><div class="progress-track"><span id="checkpoint-fill"></span></div></div>
+        </div>
+
+        <div class="panel-section sector-section">
+          <div class="section-heading"><span class="section-icon">◎</span><span>SECTOR DATA</span></div>
+          <div class="data-row"><span>Gravity wells</span><strong id="well-count">01</strong></div>
+          <div class="data-row"><span>Hazard cores</span><strong id="hazard-count">01</strong></div>
+          <div class="data-row"><span>Best score</span><strong id="best-value">00000</strong></div>
+        </div>
+
+        <div class="panel-section flight-section">
+          <div class="section-heading"><span class="section-icon">⌁</span><span>FLIGHT TELEMETRY</span></div>
+          <div class="telemetry-visual">
+            <div class="telemetry-orbit orbit-one"></div>
+            <div class="telemetry-orbit orbit-two"></div>
+            <div class="telemetry-center">✦</div>
+            <div class="telemetry-dot dot-one"></div>
+            <div class="telemetry-dot dot-two"></div>
+          </div>
+          <div class="data-row"><span>Velocity</span><strong id="velocity-value">0.0 <small>m/s</small></strong></div>
+          <div class="data-row"><span>Gravity pull</span><strong id="gravity-value">LOW</strong></div>
+        </div>
+
+        <div class="panel-footer"><span class="footer-pulse"></span> SECTOR LINK STABLE <span class="version-tag">GW-05</span></div>
+      </aside>
+    </section>
+
+    <footer class="page-footer"><span>GRAVITY WELL DODGER</span><span>BUILT FOR THE EDGE OF THE UNIVERSE</span><span>© 2026</span></footer>
+  </main>
+
+  <div class="modal-backdrop hidden" id="help-modal" role="dialog" aria-modal="true" aria-labelledby="help-title">
+    <div class="help-dialog">
+      <button class="modal-close" id="close-help" type="button" aria-label="Close instructions">×</button>
+      <p class="eyebrow">FLIGHT MANUAL / QUICK GUIDE</p>
+      <h2 id="help-title">How to <span>survive.</span></h2>
+      <p class="help-intro">Gravity wells bend your flight path. Use their pull to navigate, but stay clear of the bright cores.</p>
+      <div class="help-grid">
+        <div class="help-item"><span class="help-icon">↑</span><div><strong>Thrust</strong><p>W or ↑ to accelerate. A / D or ← / → to rotate. S or ↓ for reverse thrust.</p></div></div>
+        <div class="help-item"><span class="help-icon boost-help">ϟ</span><div><strong>Boost pulse</strong><p>Press Space or the Boost button for a quick velocity burst. At high speed, the pulse automatically brakes. Wait for the meter to recharge.</p></div></div>
+        <div class="help-item"><span class="help-icon energy-help">✧</span><div><strong>Energy checkpoints</strong><p>Collect every glowing cell in the sector. The extraction portal activates when all are collected.</p></div></div>
+        <div class="help-item"><span class="help-icon danger-help">!</span><div><strong>Avoid danger</strong><p>Do not touch gravity cores, hazard zones, or the arena boundary. Each impact costs one hull point.</p></div></div>
+      </div>
+      <div class="manual-note"><span>MISSION TIP</span>Build speed before entering a strong gravity field. A boost can help you escape a tight orbit.</div>
+      <button class="primary-button modal-done" id="help-done" type="button">Understood <span aria-hidden="true">→</span></button>
+    </div>
+  </div>
+</body>
+</html>
